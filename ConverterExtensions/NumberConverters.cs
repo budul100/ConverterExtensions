@@ -1,20 +1,18 @@
-﻿using System;
+using System;
 using System.Globalization;
+using System.Numerics;
 using System.Text.RegularExpressions;
 
 namespace ConverterExtensions
 {
-    public static class NumberConverters
+    public static partial class NumberConverters
     {
-        #region Private Fields
-
-        private static readonly Regex decimalRegex = new Regex(@"-?(\d*(\,|\.))*\d+");
-        private static readonly Regex integerRegex = new Regex(@"-?\d+");
-
-        #endregion Private Fields
-
         #region Public Methods
 
+        /// <summary>
+        /// Extracts the first decimal number from the string. Returns 0 if none is found or parsing fails.
+        /// Uses the invariant culture if no provider is given.
+        /// </summary>
         public static decimal ToDecimal(this string input, NumberStyles style = NumberStyles.Number,
             IFormatProvider provider = default)
         {
@@ -25,6 +23,10 @@ namespace ConverterExtensions
             return result ?? 0;
         }
 
+        /// <summary>
+        /// Extracts the first decimal number from the string. Returns 0 if none is found or parsing fails.
+        /// Uses the invariant culture if no provider is given.
+        /// </summary>
         public static double ToDouble(this string input, NumberStyles style = NumberStyles.Number,
             IFormatProvider provider = default)
         {
@@ -35,6 +37,10 @@ namespace ConverterExtensions
             return result ?? 0;
         }
 
+        /// <summary>
+        /// Extracts the first integer (digits up to the first separator) from the string.
+        /// Returns 0 if none is found or parsing fails.
+        /// </summary>
         public static int ToInt(this string input, NumberStyles style = NumberStyles.Number,
             IFormatProvider provider = default)
         {
@@ -45,6 +51,10 @@ namespace ConverterExtensions
             return result ?? 0;
         }
 
+        /// <summary>
+        /// Extracts the first integer (digits up to the first separator) from the string.
+        /// Returns 0 if none is found or parsing fails.
+        /// </summary>
         public static long ToLong(this string input, NumberStyles style = NumberStyles.Number,
             IFormatProvider provider = default)
         {
@@ -55,118 +65,101 @@ namespace ConverterExtensions
             return result ?? 0;
         }
 
+        /// <summary>
+        /// Extracts the first decimal number from the string. Returns null if none is found or parsing fails.
+        /// </summary>
         public static decimal? ToNullableDecimal(this string input, NumberStyles style = NumberStyles.Number,
             IFormatProvider provider = default)
         {
-            var result = default(decimal?);
-
-            provider = provider ?? CultureInfo.InvariantCulture;
-
-            if (!string.IsNullOrWhiteSpace(input))
-            {
-                var match = GetDecimalMatch(input);
-
-                if (match.Success
-                    && decimal.TryParse(
-                        s: match.Value,
-                        style: style,
-                        provider: provider,
-                        result: out decimal number))
-                {
-                    result = number;
-                }
-            }
-
-            return result;
+            return GetNumber<decimal>(
+                input: input,
+                regex: GetDecimalRegex(),
+                style: style,
+                provider: provider);
         }
 
+        /// <summary>
+        /// Extracts the first decimal number from the string. Returns null if none is found or parsing fails.
+        /// </summary>
         public static double? ToNullableDouble(this string input, NumberStyles style = NumberStyles.Number,
             IFormatProvider provider = default)
         {
-            var result = default(double?);
-
-            provider = provider ?? CultureInfo.InvariantCulture;
-
-            if (!string.IsNullOrWhiteSpace(input))
-            {
-                var match = GetDecimalMatch(input);
-
-                if (match.Success
-                    && double.TryParse(
-                        s: match.Value,
-                        style: style,
-                        provider: provider,
-                        result: out double number))
-                {
-                    result = number;
-                }
-            }
-
-            return result;
+            return GetNumber<double>(
+                input: input,
+                regex: GetDecimalRegex(),
+                style: style,
+                provider: provider);
         }
 
+        /// <summary>
+        /// Extracts the first integer (digits up to the first separator) from the string.
+        /// Returns null if none is found or parsing fails.
+        /// </summary>
         public static int? ToNullableInt(this string input, NumberStyles style = NumberStyles.Number,
             IFormatProvider provider = default)
         {
-            var result = default(int?);
-
-            provider = provider ?? CultureInfo.InvariantCulture;
-
-            if (!string.IsNullOrWhiteSpace(input))
-            {
-                var match = GetIntegerMatch(input);
-
-                if (match.Success
-                    && int.TryParse(
-                        s: match.Value,
-                        style: style,
-                        provider: provider,
-                        result: out int number))
-                {
-                    result = number;
-                }
-            }
-
-            return result;
+            return GetNumber<int>(
+                input: input,
+                regex: GetIntegerRegex(),
+                style: style,
+                provider: provider);
         }
 
+        /// <summary>
+        /// Extracts the first integer (digits up to the first separator) from the string.
+        /// Returns null if none is found or parsing fails.
+        /// </summary>
         public static long? ToNullableLong(this string input, NumberStyles style = NumberStyles.Number,
             IFormatProvider provider = default)
         {
-            var result = default(long?);
-
-            provider = provider ?? CultureInfo.InvariantCulture;
-
-            if (!string.IsNullOrWhiteSpace(input))
-            {
-                var match = GetIntegerMatch(input);
-
-                if (match.Success
-                    && long.TryParse(
-                        s: match.Value,
-                        style: style,
-                        provider: provider,
-                        result: out long number))
-                {
-                    result = number;
-                }
-            }
-
-            return result;
+            return GetNumber<long>(
+                input: input,
+                regex: GetIntegerRegex(),
+                style: style,
+                provider: provider);
         }
 
         #endregion Public Methods
 
         #region Private Methods
 
-        private static Match GetDecimalMatch(string input)
-        {
-            return decimalRegex.Match(input);
-        }
+        // Any sequence of digits, commas and dots which ends with a digit, optionally signed.
+        // The lookbehind prevents starts in the middle of such a sequence (avoids quadratic backtracking).
+        [GeneratedRegex(@"(?:-|(?<![0-9,.]))[0-9,.]*[0-9]")]
+        private static partial Regex GetDecimalRegex();
 
-        private static Match GetIntegerMatch(string input)
+        [GeneratedRegex(@"-?[0-9]+")]
+        private static partial Regex GetIntegerRegex();
+
+        private static T? GetNumber<T>(string input, Regex regex, NumberStyles style, IFormatProvider provider)
+            where T : struct, INumberBase<T>
         {
-            return integerRegex.Match(input);
+            var result = default(T?);
+
+            provider ??= CultureInfo.InvariantCulture;
+
+            if (!string.IsNullOrWhiteSpace(input))
+            {
+                var matches = regex.EnumerateMatches(input);
+
+                if (matches.MoveNext())
+                {
+                    var match = matches.Current;
+
+                    if (T.TryParse(
+                        s: input.AsSpan(
+                            start: match.Index,
+                            length: match.Length),
+                        style: style,
+                        provider: provider,
+                        result: out T number))
+                    {
+                        result = number;
+                    }
+                }
+            }
+
+            return result;
         }
 
         #endregion Private Methods

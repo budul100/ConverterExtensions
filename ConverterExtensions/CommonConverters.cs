@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+using System;
 using System.Globalization;
 
 namespace ConverterExtensions
@@ -8,45 +7,43 @@ namespace ConverterExtensions
     {
         #region Public Methods
 
+        /// <summary>
+        /// Converts the input to the type <typeparamref name="U"/>. Returns the default value of
+        /// <typeparamref name="U"/> if the input is null or a blank string. Uses the invariant culture.
+        /// </summary>
         public static U Convert<T, U>(this T input)
             where T : IConvertible
         {
-            object result = default(U);
+            var result = default(U);
 
-            if (!EqualityComparer<T>.Default.Equals(
-                x: input,
-                y: default))
+            if (input is not null)
             {
                 if (typeof(U) == typeof(T))
                 {
-                    result = input;
+                    result = (U)(object)input;
                 }
-                else
+                else if (input is not string text
+                    || !string.IsNullOrWhiteSpace(text))
                 {
-                    if (typeof(T) != typeof(string)
-                        || !string.IsNullOrWhiteSpace(input.ToString()))
-                    {
-                        var type = Nullable.GetUnderlyingType(typeof(U)) ?? typeof(U);
+                    var type = Nullable.GetUnderlyingType(typeof(U)) ?? typeof(U);
 
-                        result = System.Convert.ChangeType(
-                            value: input,
-                            conversionType: type,
-                            provider: CultureInfo.CurrentCulture);
-                    }
+                    result = (U)System.Convert.ChangeType(
+                        value: input,
+                        conversionType: type,
+                        provider: CultureInfo.InvariantCulture);
                 }
             }
 
-            return (U)result;
+            return result;
         }
 
+        /// <summary>
+        /// Parses the string case-insensitively to the enum <typeparamref name="T"/>.
+        /// Returns the default value of <typeparamref name="T"/> if the string cannot be parsed.
+        /// </summary>
         public static T ToEnum<T>(this string value)
-            where T : struct, IConvertible
+            where T : struct, Enum
         {
-            if (!typeof(T).IsEnum)
-            {
-                throw new ArgumentException("The output type must be an enumerated type");
-            }
-
             Enum.TryParse(
                 value: value,
                 ignoreCase: true,

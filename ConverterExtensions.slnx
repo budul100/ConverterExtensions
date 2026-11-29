@@ -1,0 +1,7 @@
+<Solution>
+  <Folder Name="/Additionals/">
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="ConverterExtensions/ConverterExtensions.csproj" />
+  <Project Path="ConverterExtensionsTests/ConverterExtensionsTests.csproj" />
+</Solution>
