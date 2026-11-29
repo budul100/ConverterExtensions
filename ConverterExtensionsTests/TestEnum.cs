@@ -1,9 +1,8 @@
-namespace ConverterExtensionsTests
+namespace ConverterExtensionsTests;
+
+public enum TestEnum
 {
-    public enum TestEnum
-    {
-        None = 0,
-        First = 1,
-        Second = 2,
-    }
+    None = 0,
+    First = 1,
+    Second = 2,
 }

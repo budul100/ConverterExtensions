@@ -1,57 +1,59 @@
 using System;
 using System.Globalization;
 
-namespace ConverterExtensions
+namespace ConverterExtensions;
+
+/// <summary>
+/// Provides common conversion helper extension methods.
+/// </summary>
+public static class CommonConverters
 {
-    public static class CommonConverters
+    #region Public Methods
+
+    /// <summary>
+    /// Converts the input to the type <typeparamref name="U"/>. Returns the default value of
+    /// <typeparamref name="U"/> if the input is null or a blank string. Uses the invariant culture.
+    /// </summary>
+    public static U Convert<T, U>(this T input)
+        where T : IConvertible
     {
-        #region Public Methods
+        var result = default(U);
 
-        /// <summary>
-        /// Converts the input to the type <typeparamref name="U"/>. Returns the default value of
-        /// <typeparamref name="U"/> if the input is null or a blank string. Uses the invariant culture.
-        /// </summary>
-        public static U Convert<T, U>(this T input)
-            where T : IConvertible
+        if (input is not null)
         {
-            var result = default(U);
-
-            if (input is not null)
+            if (typeof(U) == typeof(T))
             {
-                if (typeof(U) == typeof(T))
-                {
-                    result = (U)(object)input;
-                }
-                else if (input is not string text
-                    || !string.IsNullOrWhiteSpace(text))
-                {
-                    var type = Nullable.GetUnderlyingType(typeof(U)) ?? typeof(U);
-
-                    result = (U)System.Convert.ChangeType(
-                        value: input,
-                        conversionType: type,
-                        provider: CultureInfo.InvariantCulture);
-                }
+                result = (U)(object)input;
             }
+            else if (input is not string text
+                || !string.IsNullOrWhiteSpace(text))
+            {
+                var type = Nullable.GetUnderlyingType(typeof(U)) ?? typeof(U);
 
-            return result;
+                result = (U)System.Convert.ChangeType(
+                    value: input,
+                    conversionType: type,
+                    provider: CultureInfo.InvariantCulture);
+            }
         }
 
-        /// <summary>
-        /// Parses the string case-insensitively to the enum <typeparamref name="T"/>.
-        /// Returns the default value of <typeparamref name="T"/> if the string cannot be parsed.
-        /// </summary>
-        public static T ToEnum<T>(this string value)
-            where T : struct, Enum
-        {
-            Enum.TryParse(
-                value: value,
-                ignoreCase: true,
-                result: out T result);
-
-            return result;
-        }
-
-        #endregion Public Methods
+        return result;
     }
+
+    /// <summary>
+    /// Parses the string case-insensitively to the enum <typeparamref name="T"/>.
+    /// Returns the default value of <typeparamref name="T"/> if the string cannot be parsed.
+    /// </summary>
+    public static T ToEnum<T>(this string value)
+        where T : struct, Enum
+    {
+        Enum.TryParse(
+            value: value,
+            ignoreCase: true,
+            result: out T result);
+
+        return result;
+    }
+
+    #endregion Public Methods
 }
