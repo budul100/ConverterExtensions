@@ -2,20 +2,13 @@
 
   <PropertyGroup>
     <Version>2.1.0</Version>
-    <Authors>budul</Authors>
     <PackageId>budul.ConverterExtensions</PackageId>
-    <Description>Multiple extensions methods to convert data</Description>
-    <PackageTags>Conversion,String conversion,Data conversion,Conversion extensions</PackageTags>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Description>Multiple extension methods to convert data</Description>
+    <PackageTags>conversion;string-conversion;data-conversion;extensions</PackageTags>
+    <PackageProjectUrl>https://github.com/budul100/ConverterExtensions</PackageProjectUrl>
     <RepositoryUrl>https://github.com/budul100/ConverterExtensions</RepositoryUrl>
-    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-    <IncludeSymbols>true</IncludeSymbols>
-    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-    <PublishRepositoryUrl>true</PublishRepositoryUrl>
-    <EmbedUntrackedSources>true</EmbedUntrackedSources>
   </PropertyGroup>
 
   <ItemGroup>

@@ -1,8 +1,8 @@
 # ConverterExtensions
 
-Extension methods to convert data, mainly to extract numbers from messy strings and to parse enums.
+[![NuGet](https://img.shields.io/nuget/v/budul.ConverterExtensions.svg)](https://www.nuget.org/packages/budul.ConverterExtensions) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-[![NuGet](https://img.shields.io/nuget/v/budul.ConverterExtensions.svg)](https://www.nuget.org/packages/budul.ConverterExtensions)
+Extension methods to convert data, mainly to extract numbers from messy strings and to parse enums.
 
 ## Installation
 
@@ -10,7 +10,7 @@ Extension methods to convert data, mainly to extract numbers from messy strings 
 dotnet add package budul.ConverterExtensions
 ```
 
-Requires .NET 10 (`net10.0`). Version 2.0.0 dropped all `netstandard` and `netcoreapp` targets. Use 1.x if you need them.
+Targets `net10.0`.
 
 ## Usage
 
@@ -70,9 +70,9 @@ public enum State { None, Active }
 "unknown".ToEnum<State>();       // State.None (default value)
 ```
 
-## Changes in 2.0.0
+## Migration to 2.0
 
-- Target framework is `net10.0` only.
+- Target framework is `net10.0` only, all `netstandard` and `netcoreapp` targets were dropped. Use 1.x if you need them.
 - `ToEnum<T>` is constrained to `struct, Enum` instead of `struct, IConvertible`, the runtime check was removed.
 - `Convert<T, U>` no longer short-circuits on `default(T)` for value types, so `0.Convert<int, string>()` returns `"0"` instead of `null`.
 - `Convert<T, U>` uses `CultureInfo.InvariantCulture` instead of the current culture, consistent with the number extensions.
@@ -85,7 +85,7 @@ dotnet build
 dotnet test
 ```
 
-The tests use xUnit.net v3. The culture-specific tests need ICU culture data, so `InvariantGlobalization` must not be enabled (relevant for minimal Linux containers).
+The tests use xUnit.net v3 on Microsoft.Testing.Platform, the runner is configured in `global.json`. The culture-specific tests need ICU culture data, so `InvariantGlobalization` must not be enabled (relevant for minimal Linux containers).
 
 ## License
 
