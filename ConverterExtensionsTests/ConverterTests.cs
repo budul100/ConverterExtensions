@@ -4,12 +4,12 @@ using Xunit;
 
 namespace ConverterExtensionsTests;
 
-public class Tests
+public class ConverterTests
 {
     #region Public Methods
 
     [Fact]
-    public void ConvertEmptyIntToInt()
+    public void Convert_DefaultInt_ReturnsZero()
     {
         var result = default(int).Convert<int, int>();
 
@@ -17,7 +17,7 @@ public class Tests
     }
 
     [Fact]
-    public void ConvertEmptyStringToInt()
+    public void Convert_NullStringToInt_ReturnsZero()
     {
         var result = default(string).Convert<string, int>();
 
@@ -25,7 +25,7 @@ public class Tests
     }
 
     [Fact]
-    public void ConvertEmptyStringToString()
+    public void Convert_NullStringToString_ReturnsNull()
     {
         var result = default(string).Convert<string, string>();
 
@@ -33,27 +33,7 @@ public class Tests
     }
 
     [Fact]
-    public void ConvertNonAsciiDigitsToNullableInt()
-    {
-        var result = "٣".ToNullableInt();
-
-        Assert.Null(result);
-    }
-
-    [Theory]
-    [InlineData(null)]
-    [InlineData("")]
-    [InlineData("   ")]
-    [InlineData("abc")]
-    public void ConvertNoNumberToNullableInt(string input)
-    {
-        var result = input.ToNullableInt();
-
-        Assert.Null(result);
-    }
-
-    [Fact]
-    public void ConvertStringToDoubleUsesInvariantCulture()
+    public void Convert_StringToDoubleWithGermanCurrentCulture_UsesInvariantCulture()
     {
         var current = CultureInfo.CurrentCulture;
 
@@ -72,7 +52,7 @@ public class Tests
     }
 
     [Fact]
-    public void ConvertStringToNullableInt()
+    public void Convert_StringToNullableInt_ReturnsValue()
     {
         var result = "5".Convert<string, int?>();
 
@@ -80,7 +60,23 @@ public class Tests
     }
 
     [Fact]
-    public void ConvertToDecimalDefaultsToInvariantCulture()
+    public void Convert_WhitespaceStringToInt_ReturnsZero()
+    {
+        var result = "   ".Convert<string, int>();
+
+        Assert.Equal(0, result);
+    }
+
+    [Fact]
+    public void Convert_ZeroIntToString_ReturnsZeroText()
+    {
+        var result = 0.Convert<int, string>();
+
+        Assert.Equal("0", result);
+    }
+
+    [Fact]
+    public void ToDecimal_WithoutProvider_UsesInvariantCulture()
     {
         var result = "1,234.5".ToDecimal();
 
@@ -92,7 +88,7 @@ public class Tests
     [InlineData("AAa-9,999.99bb", "en-GB", -9999.99)]
     [InlineData("AAa9.999,99bb", "de-DE", 9999.99)]
     [InlineData("AAa9,999.99bb", "en-GB", 9999.99)]
-    public void ConvertToDouble(string input, string culture, double expected)
+    public void ToDouble_MessyStringWithCulture_ReturnsNumber(string input, string culture, double expected)
     {
         var result = input.ToDouble(provider: CultureInfo.GetCultureInfo(culture));
 
@@ -104,7 +100,7 @@ public class Tests
     [InlineData("FIRST", TestEnum.First)]
     [InlineData("unknown", TestEnum.None)]
     [InlineData(null, TestEnum.None)]
-    public void ConvertToEnum(string input, TestEnum expected)
+    public void ToEnum_Name_ReturnsMatchingValueOrNone(string input, TestEnum expected)
     {
         var result = input.ToEnum<TestEnum>();
 
@@ -116,7 +112,7 @@ public class Tests
     [InlineData("AAa-9999.99bb", "en-GB", -9999)]
     [InlineData("AAa9999,99bb", "de-DE", 9999)]
     [InlineData("AAa9999.99bb", "en-GB", 9999)]
-    public void ConvertToInt(string input, string culture, int expected)
+    public void ToInt_MessyStringWithCulture_ReturnsInteger(string input, string culture, int expected)
     {
         var result = input.ToInt(provider: CultureInfo.GetCultureInfo(culture));
 
@@ -124,7 +120,7 @@ public class Tests
     }
 
     [Fact]
-    public void ConvertToIntOverflowReturnsZero()
+    public void ToInt_Overflow_ReturnsZero()
     {
         var result = "99999999999".ToInt();
 
@@ -132,7 +128,7 @@ public class Tests
     }
 
     [Fact]
-    public void ConvertToLongBeyondIntRange()
+    public void ToLong_BeyondIntRange_ReturnsValue()
     {
         var result = "99999999999".ToLong();
 
@@ -140,19 +136,23 @@ public class Tests
     }
 
     [Fact]
-    public void ConvertWhitespaceStringToInt()
+    public void ToNullableInt_NonAsciiDigits_ReturnsNull()
     {
-        var result = "   ".Convert<string, int>();
+        var result = "٣".ToNullableInt();
 
-        Assert.Equal(0, result);
+        Assert.Null(result);
     }
 
-    [Fact]
-    public void ConvertZeroIntToString()
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("abc")]
+    public void ToNullableInt_NoNumber_ReturnsNull(string input)
     {
-        var result = 0.Convert<int, string>();
+        var result = input.ToNullableInt();
 
-        Assert.Equal("0", result);
+        Assert.Null(result);
     }
 
     #endregion Public Methods

@@ -5,6 +5,9 @@ using System.Text.RegularExpressions;
 
 namespace ConverterExtensions;
 
+/// <summary>
+/// Converts messy strings to numbers, ignoring surrounding text and tolerating group separators.
+/// </summary>
 public static partial class NumberConverters
 {
     #region Public Methods
